@@ -7,7 +7,6 @@ const direct = 'https://cdn.example/video.mp4';
 const cast = 'https://cdn.example/cast.mp4';
 const movie = { id: 1263337, title: 'Heart of the Beast', external_ids: { imdb_id: 'tt7526136' } };
 const series = { id: 247718, name: 'MobLand', external_ids: { imdb_id: 'tt31510819' } };
-const movieEmbed = 'https://player.imdb.su/embed/movie/tt7526136';
 let apiData;
 let metadataStalls = false;
 let metadataTimeout;
@@ -38,11 +37,11 @@ const getStreams = context.module.exports.getStreams;
 const urls = streams => Array.from(streams, stream => stream.url);
 
 for (const [fields, expected] of [
-  [{ stream_urls: [direct, direct, null, 'https://', 'javascript:bad'], cast_urls: [cast] }, [direct, movieEmbed]],
-  [{ cast_urls: [{ url: cast }] }, [movieEmbed]],
-  [{ stream_urls: [cast, direct], cast_urls: [cast] }, [direct, movieEmbed]],
-  [{ stream_urls: [cast], cast_urls: [cast] }, [movieEmbed]],
-  [{}, [movieEmbed]],
+  [{ stream_urls: [direct, direct, null, 'https://', 'javascript:bad'], cast_urls: [cast] }, [direct]],
+  [{ cast_urls: [{ url: cast }] }, []],
+  [{ stream_urls: [cast, direct], cast_urls: [cast] }, [direct]],
+  [{ stream_urls: [cast], cast_urls: [cast] }, []],
+  [{}, []],
 ]) {
   apiData = {
     status_code: '200',
@@ -51,10 +50,6 @@ for (const [fields, expected] of [
   };
   const streams = await getStreams(movie.id, 'movie');
   assert.deepEqual(urls(streams), expected);
-  const embed = streams.at(-1);
-  assert.equal(embed.type, 'web_embed');
-  assert.equal(embed.name, 'PlayIMDb · Web Player');
-  assert.equal(embed.headers, undefined);
   if (expected[0] === direct) {
     assert.equal(streams[0].type, 'direct');
     assert.equal(streams[0].subtitles[0].url, 'https://subs.example/en.srt');
@@ -64,23 +59,22 @@ for (const [fields, expected] of [
 assert.equal(webViewCalls, 0);
 
 apiData = { status_code: 404, data: { cast_urls: [cast] } };
-assert.deepEqual(urls(await getStreams(movie.id, 'movie')), [movieEmbed]);
-context.VUEO_DISCOVERY_CONTEXT = { tmdb: { ...movie, id: 1 } };
 assert.deepEqual(urls(await getStreams(movie.id, 'movie')), []);
 
 context.VUEO_DISCOVERY_CONTEXT = { tmdb: series };
+apiData = { status_code: 200, data: { stream_urls: [direct], cast_urls: [cast] } };
 requests = [];
 const episode = await getStreams(series.id, 'series', 2, 3);
-assert.deepEqual(urls(episode), ['https://imdb.su/embed/tv/tt31510819/2/3']);
+assert.deepEqual(urls(episode), [direct]);
 assert.ok(requests.some(address => address.includes('&type=tv&season=2&episode=3')));
-assert.deepEqual(urls(await getStreams(series.id, 'tv', 0, 2)), ['https://imdb.su/embed/tv/tt31510819/0/2']);
+assert.deepEqual(urls(await getStreams(series.id, 'tv', 0, 2)), [direct]);
 requests = [];
 assert.deepEqual(urls(await getStreams(series.id, 'tv', null, 2)), []);
 assert.equal(requests.length, 0);
 
 delete context.VUEO_DISCOVERY_CONTEXT;
-assert.deepEqual(urls(await getStreams(movie.id, 'movie')), [movieEmbed]);
-assert.ok(requests.some(address => address.includes('append_to_response=external_ids')));
+assert.deepEqual(urls(await getStreams(movie.id, 'movie')), [direct]);
+assert.ok(requests.some(address => address.includes('api.themoviedb.org/3/movie/1263337?')));
 
 apiData = { status_code: 200, data: { stream_urls: [direct] } };
 metadataStalls = true;
@@ -90,4 +84,4 @@ assert.equal(typeof metadataTimeout, 'function');
 metadataTimeout();
 assert.deepEqual(urls(await pending), [direct]);
 
-console.log('PASS: PlayIMDb movie and TV embeds, IMDb validation, direct links, cast removal, subtitles, and metadata fallback');
+console.log('PASS: PlayIMDb direct-only movies and TV, cast-only and overlapping URLs, subtitles, and metadata fallback');
