@@ -1,12 +1,12 @@
 {
   "name": "Cloudbank",
-  "version": "1.20.155",
+  "version": "1.20.156",
   "scrapers": [
     {
       "id": "kisskh",
       "name": "KissKH",
       "description": "Asian drama, series and movie streams with subtitle metadata",
-      "version": "1.4.9",
+      "version": "1.4.10",
       "author": "Luckez",
       "supportedTypes": [
         "movie",
@@ -37,7 +37,7 @@
       "id": "onetouchtv",
       "name": "OneTouchTV",
       "description": "Asian drama, anime, series and movie streams with subtitle metadata",
-      "version": "1.5.2",
+      "version": "1.5.3",
       "author": "Luckez",
       "supportedTypes": [
         "movie",
@@ -67,7 +67,7 @@
       "id": "hdhub4u",
       "name": "HDHub4u",
       "description": "Simple HDHub4u WATCH-only HTTP stream extraction",
-      "version": "2.1.5",
+      "version": "2.1.6",
       "author": "Luckez",
       "supportedTypes": [
         "movie",
@@ -94,7 +94,7 @@
       "id": "moviebox",
       "name": "MovieBox",
       "description": "MovieBox signed mobile API with existing H5 mirror discovery fallback",
-      "version": "3.0.3",
+      "version": "3.0.4",
       "author": "Luckez",
       "supportedTypes": [
         "movie",
@@ -129,7 +129,7 @@
       "id": "4khdhub",
       "name": "4KHDHub",
       "description": "Movie and TV stream provider",
-      "version": "3.0.2",
+      "version": "3.0.3",
       "author": "Luckez",
       "supportedTypes": [
         "movie",
@@ -156,7 +156,7 @@
       "id": "pencurimovie",
       "name": "PencuriMovie",
       "description": "Malaysia and Indonesia movie and TV streams with multi-server playback",
-      "version": "1.8.8",
+      "version": "1.8.9",
       "author": "Luckez",
       "supportedTypes": [
         "movie",
@@ -184,7 +184,7 @@
       "id": "msm21",
       "name": "MSM21",
       "description": "Malay subtitle movie and TV streams using Zeta player multi-server extraction",
-      "version": "1.7.8",
+      "version": "1.7.9",
       "author": "Luckez",
       "supportedTypes": [
         "movie",
@@ -210,9 +210,10 @@
     },
     {
       "id": "castle",
+      "sourceBadge": "🔵",
       "name": "Castle",
       "description": "Multi Lang provider",
-      "version": "2.2.2",
+      "version": "2.2.3",
       "author": "Nuvio Team",
       "supportedTypes": [
         "movie",
@@ -244,7 +245,7 @@
       "id": "moviesdrive",
       "name": "MoviesDrive",
       "description": "MoviesDrive website route; H.264 preferred with validated quality/codec alternatives; original, dual including original and unknown audio; minimum 720p",
-      "version": "4.2.2",
+      "version": "4.2.3",
       "author": "Nuvio Team",
       "supportedTypes": [
         "movie",
@@ -276,9 +277,10 @@
     },
     {
       "id": "movies4u",
+      "sourceBadge": "🟠",
       "name": "Movies4u",
       "description": "Movies and exact TV episodes through the Movies4u website and HubCloud direct files",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "author": "Nuvio Team",
       "supportedTypes": [
         "movie",
@@ -311,9 +313,10 @@
     },
     {
       "id": "movix",
+      "sourceBadge": "🔴",
       "name": "Movix VF",
       "description": "Original-audio Movies and TV: VOSTFR/VO, verified original-language multi-audio; foreign dubs excluded",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "author": "wooodyhood",
       "supportedTypes": [
         "movie",
@@ -344,9 +347,10 @@
     },
     {
       "id": "playimdb",
+      "sourceBadge": "🟡",
       "name": "PlayIMDb",
       "description": "Direct streams for movies and TV when supplied by PlayIMDb",
-      "version": "2.0.11",
+      "version": "2.0.12",
       "author": "PirateZoro9",
       "supportedTypes": [
         "movie",
@@ -378,9 +382,10 @@
     },
     {
       "id": "vidrock",
+      "sourceBadge": "🔵",
       "name": "VidRock",
       "description": "Original adaptive HLS masters returned directly; player chooses quality",
-      "version": "4.0.2",
+      "version": "4.0.3",
       "author": "Nuvio Team",
       "supportedTypes": [
         "movie",
@@ -411,7 +416,7 @@
       "id": "vidlink",
       "name": "VidLink",
       "description": "Vidlink streaming with encrypted TMDB ID support for movies and TV shows",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "author": "Nuvio Team",
       "supportedTypes": [
         "movie",
@@ -442,9 +447,10 @@
     },
     {
       "id": "vidsrc",
+      "sourceBadge": "🔵",
       "name": "VidSrc",
       "description": "Current website session; direct captured HLS handoff with no token replay or media probes",
-      "version": "3.2.3",
+      "version": "3.2.4",
       "author": "Nuvio Team",
       "supportedTypes": [
         "movie",
@@ -476,7 +482,7 @@
       "id": "vixsrc",
       "name": "VixSrc",
       "description": "VixSrc original adaptive master HLS through the current website API and embed.",
-      "version": "2.0.4",
+      "version": "2.0.5",
       "author": "Nuvio Team",
       "supportedTypes": [
         "movie",
@@ -505,9 +511,10 @@
     },
     {
       "id": "vidfast",
+      "sourceBadge": "🔵",
       "name": "VidFast",
       "description": "VidFast current website session with original adaptive master capture.",
-      "version": "2.0.2",
+      "version": "2.0.3",
       "author": "Dustincos",
       "supportedTypes": [
         "movie",
@@ -537,9 +544,10 @@
     },
     {
       "id": "vidlove",
+      "sourceBadge": "🔴",
       "name": "VidLove",
       "description": "Fast exact-TMDB API with one website-session fallback when native engines fail.",
-      "version": "2.8.2",
+      "version": "2.8.3",
       "author": "Jeff",
       "supportedTypes": [
         "movie",
@@ -570,9 +578,10 @@
     },
     {
       "id": "xpass",
+      "sourceBadge": "🟠",
       "name": "XPass",
       "description": "Current XPass website: signed authenticated data index, then playlist sources.",
-      "version": "2.0.8",
+      "version": "2.0.9",
       "author": "Dustincos",
       "supportedTypes": [
         "movie",
@@ -608,7 +617,7 @@
       "id": "mapple",
       "name": "Mapple",
       "description": "Mapple multi-hoster movies and TV streaming with PoW session verification and direct HLS streams",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "author": "Nuvio Team",
       "supportedTypes": [
         "movie",
@@ -641,7 +650,7 @@
       "id": "vidnest",
       "name": "Vidnest",
       "description": "Vidnest streaming with encrypted AES-GCM sources",
-      "version": "2.2.2",
+      "version": "2.2.3",
       "author": "Nuvio Team",
       "supportedTypes": [
         "movie",
@@ -672,7 +681,7 @@
       "id": "kshow123",
       "name": "KShow123",
       "description": "Korean variety shows with exact title and episode mapping",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "kurato-svg",
       "supportedTypes": [
         "tv"
@@ -695,9 +704,10 @@
     },
     {
       "id": "vidzee",
+      "sourceBadge": "🔵",
       "name": "VidZee",
       "description": "Movie and TV streams via direct TMDB routes; playlist-based resolution detection",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "author": "kurato-svg",
       "supportedTypes": [
         "movie",
@@ -721,9 +731,10 @@
     },
     {
       "id": "vidsrc-to",
+      "sourceBadge": "🟠",
       "name": "VidSrc.to",
       "description": "Exact TMDB movie/episode embed with native WebView session and HLS validation",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "Kurato",
       "supportedTypes": [
         "movie",
@@ -744,7 +755,7 @@
     {
       "id": "viduki",
       "name": "Viduki",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "description": "Exact TMDB API 1 streaming player with parallel website subtitles",
       "author": "Cloudbank",
       "supportedTypes": [

@@ -25,7 +25,7 @@ def main():
                 source = before
                 break
         source = source.rstrip("\n") + "\n\n" + START + "\n" + formatter + "\n"
-        arguments = (provider["name"], provider.get("logo"))
+        arguments = (provider["name"], provider.get("logo"), provider.get("sourceBadge"))
         source += "module.exports = cloudbankDisplayInstall(module.exports, " + ", ".join(
             json.dumps(value, ensure_ascii=False) for value in arguments
         ) + ");\n"

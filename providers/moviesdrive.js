@@ -344,7 +344,8 @@ function buildTitleProfile(tmdb) {
  * Embedded in each provider: the app downloads standalone JavaScript files.
  * Presentation only. No network requests and no changes to playback fields.
  */
-function cloudbankDisplayInstall(provider, providerName, logo) {
+function cloudbankDisplayInstall(provider, providerName, logo, sourceBadge) {
+  var circle = /^(🔴|🟠|🟡|🟢|🔵|🟣|🟤|⚫|⚪)$/u.test(sourceBadge) ? sourceBadge : "⚪";
   var details = Object.create(null);
   var keys = [];
   function remember(key, value) {
@@ -435,7 +436,6 @@ function cloudbankDisplayInstall(provider, providerName, logo) {
       if (subtitleLanguages.length > 2) sub += " +" + (subtitleLanguages.length - 2);
     }
     var trackLine = [sub ? "💬 " + sub : "", audioLabel ? "🔊 " + audioLabel : ""].filter(Boolean).join(" | ");
-    var circle = /^(🔴|🟠|🟡|🟢|🔵|🟣|🟤|⚫|⚪)$/u.test(stream.providerCircle) ? stream.providerCircle : "⚪";
     output.name = circle + " " + providerName;
     output.title = [titleLine ? "🎬 " + titleLine : "", videoLine ? "🌐 " + videoLine : "", trackLine].filter(Boolean).join("\n");
     if (!output.serverName && !output.server && server) output.serverName = server;
@@ -457,7 +457,7 @@ function cloudbankDisplayInstall(provider, providerName, logo) {
   };
   return adapted;
 }
-module.exports = cloudbankDisplayInstall(module.exports, "MoviesDrive", "https://www.google.com/s2/favicons?domain=moviesdrives.my&sz=128");
+module.exports = cloudbankDisplayInstall(module.exports, "MoviesDrive", "https://www.google.com/s2/favicons?domain=moviesdrives.my&sz=128", null);
 if (typeof globalThis !== "undefined") globalThis.getStreams = module.exports.getStreams;
 if (typeof global !== "undefined") global.getStreams = module.exports.getStreams;
 if (typeof self !== "undefined") self.getStreams = module.exports.getStreams;
