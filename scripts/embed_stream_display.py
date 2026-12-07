@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-START = "/* CLOUDBANK_PLAYIMDB_DISPLAY_START */"
-END = "/* CLOUDBANK_PLAYIMDB_DISPLAY_END */"
+START = "/* CLOUDBANK_SOURCE_DISPLAY_START */"
+END = "/* CLOUDBANK_SOURCE_DISPLAY_END */"
 
 
 def main():
@@ -13,15 +13,19 @@ def main():
     for provider in manifest["scrapers"]:
         path = ROOT / provider["filename"]
         source = path.read_text()
-        old_marker = "/* CLOUDBANK_PLAYIMDB_DISPLAY_V1"
-        marker = START if START in source else old_marker
-        if marker in source:
-            before, tail = source.split(marker, 1)
-            if not tail.endswith(END + "\n"):
-                raise ValueError(f"Unexpected formatter boundary in {path}")
-            source = before
+        for marker, end in (
+            (START, END),
+            ("/* CLOUDBANK_PLAYIMDB_DISPLAY_START */", "/* CLOUDBANK_PLAYIMDB_DISPLAY_END */"),
+            ("/* CLOUDBANK_PLAYIMDB_DISPLAY_V1", "/* CLOUDBANK_PLAYIMDB_DISPLAY_END */"),
+        ):
+            if marker in source:
+                before, tail = source.split(marker, 1)
+                if not tail.endswith(end + "\n"):
+                    raise ValueError(f"Unexpected formatter boundary in {path}")
+                source = before
+                break
         source = source.rstrip("\n") + "\n\n" + START + "\n" + formatter + "\n"
-        arguments = (provider["name"], provider["id"], provider.get("logo"))
+        arguments = (provider["name"], provider.get("logo"))
         source += "module.exports = cloudbankDisplayInstall(module.exports, " + ", ".join(
             json.dumps(value, ensure_ascii=False) for value in arguments
         ) + ");\n"

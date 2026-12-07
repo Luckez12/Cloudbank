@@ -1,22 +1,20 @@
-# PlayIMDb original display — 1.20.3
+# Sources display
 
-All registered providers use the original PlayIMDb layout:
+All registered providers use the same Sources formatter.
 
 ```text
-🟡 Provider | 720p HD | English-Audio
-🎬 Movie Title - 2026
-💎 720P | 🌍 English
-🎞️ M3U8 | ⏱️ 90 min | 📌 Server 1
+⚪ Provider
+🎬 Series Title | S01E02
+🌐 Server | 1080p | HLS
+💬 Softsub: English, Malay | 🔊 Japanese Audio
 ```
 
-Series use `🎬 Series Title - S1E2 (2026)`. Unavailable title, quality,
-audio, format and duration are omitted. Server numbers are list positions when
-no source server name exists. Quality and audio come from provider output;
-they are never inferred from a provider's catalog language. Movie runtime is
-TMDB metadata, not a measurement of the video file. No new network requests.
-PlayIMDb itself retains its original upstream output, including its defaults.
+Movies omit the episode label. The formatter uses structured source metadata,
+matching discovery metadata and the media URL's file extension. It omits missing
+details. It does not extract details from legacy display names or titles.
+Filename-derived audio evidence, where supplied by a provider, remains labelled
+as such.
 
-Only name/title presentation changes. Playback URLs, headers, subtitles,
-settings, mapping repairs, enabled flags and provider registrations are kept.
-The formatter is embedded because the app downloads standalone provider files.
-Run `python3 scripts/embed_stream_display.py` after changing its source.
+The formatter runs on the provider's returned sources and makes no network
+requests. Run `python3 scripts/embed_stream_display.py` after changing the
+formatter to regenerate all standalone provider files.
