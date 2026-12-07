@@ -338,13 +338,13 @@ function buildTitleProfile(tmdb) {
   module.exports={getStreams:getStreams};globalThis.getStreams=getStreams;
   if(globalThis.MOVIESDRIVE_TEST_MODE)module.exports._test={sourceChoices:sourceChoices,codecHint:codecHint,codecFromBytes:codecFromBytes,rank:rank,norm:norm,allowedDomain:allowedDomain,matchPost:matchPost,audioPolicy:audioPolicy,episodeValue:episodeValue,parsePost:parsePost,parseArchive:parseArchive,hubNext:hubNext,directLinks:directLinks,magic:magic};
 })();
+
 /* CLOUDBANK_PLAYIMDB_DISPLAY_START */
 /* CLOUDBANK_PLAYIMDB_DISPLAY_V1
  * Embedded in each provider: the app downloads standalone JavaScript files.
  * Presentation only. No network requests and no changes to playback fields.
  */
-function cloudbankDisplayInstall(provider, providerName, providerId) {
-  if (providerId === "playimdb") return provider; // Reference output stays exactly upstream.
+function cloudbankDisplayInstall(provider, providerName, providerId, logo) {
   var details = Object.create(null);
   var keys = [];
   function remember(key, value) {
@@ -389,18 +389,13 @@ function cloudbankDisplayInstall(provider, providerName, providerId) {
     if (String(contextId) !== String(id) || (raw.mediaType && raw.mediaType !== type)) return {};
     return tmdb;
   }
-  function format(stream, index, meta, type, season, episode) {
+  function format(stream, meta, type, season, episode) {
     if (!stream || typeof stream !== "object" || !stream.url) return stream;
     var output = Object.assign({}, stream);
     var originalTitle = typeof stream.title === "string" ? stream.title : "";
-    var displayTitle = usable(meta.title || meta.name);
-    var year = /\b(?:19|20)\d{2}\b/.exec(clean(meta.release_date || meta.first_air_date || meta.year));
+    var displayTitle = usable(stream.sourceTitle || stream.animeTitle || meta.title || meta.name);
     var lines = [];
     if (displayTitle) {
-      if (year) displayTitle += " (" + year[0] + ")";
-      if (type === "tv" && Number.isInteger(Number(season)) && Number(season) >= 0 && Number(episode) >= 1) {
-        displayTitle += " · S" + (Number(season) < 10 ? "0" : "") + Number(season) + "E" + (Number(episode) < 10 ? "0" : "") + Number(episode);
-      }
       lines.push(displayTitle);
     } else {
       // Keep a source-provided content title when it is recognisable as one.
@@ -408,11 +403,11 @@ function cloudbankDisplayInstall(provider, providerName, providerId) {
       var providerLabel = clean(providerName.replace(/\s+V\d+$/i, ""));
       var isProviderTitle = providerLabel && first.toLowerCase().indexOf(providerLabel.toLowerCase()) === 0;
       var isTechnicalTitle = /^(?:\d{3,4}p|4k|Server\s+\d+|Unknown|Subtitles:|WEB[- ]DL|BluRay|HLS|M3U8|MP4|DASH)\b/i.test(first);
-      if (first && /[A-Za-z\u0080-\uFFFF]/.test(first) && !isProviderTitle && !isTechnicalTitle) lines.push(first);
+      if (first && /[A-Za-z\u0080-\uFFFF]/.test(first) && !isProviderTitle && !isTechnicalTitle) lines.push(first.replace(/\s*[-·|]\s*S\d+E\d+(?:\s*\([^)]*\))?\s*$/i, ""));
     }
     var text = [stream.name, originalTitle, stream.fileName, stream.filename, stream.videoCodec, stream.codec, stream.audioCodec, stream.audioChannels, stream.releaseSource, stream.sourceQuality, stream.hdr].map(clean).join(" ");
     // Film titles containing words such as English or BluRay are not technical metadata.
-    var contentTitle = clean(meta.title || meta.name) || (lines.length ? lines[0] : "");
+    var contentTitle = lines[0] || "";
     if (contentTitle) text = text.split(contentTitle).join("");
     var quality = usable(stream.quality);
     var resolution = /\b(2160|1440|1080|720|576|480|360|240|144)p?\b/i.exec(quality);
@@ -431,7 +426,6 @@ function cloudbankDisplayInstall(provider, providerName, providerId) {
     var parenthesised = /\(([A-Za-z]{2,3})\)\s*$/.exec(clean(originalTitle));
     if (!audioLang && parenthesised) audioLang = language(parenthesised[1]);
     var audioLabel = audioLang ? audioLang + " Audio" : "";
-    if (stream.audioStatus === "unknown") audioLabel = "Unknown Audio";
     if (audioLanguages.length > 1) audioLabel = "Multi Audio (" + audioLanguages.join(", ") + ")";
     if (/^original$/i.test(clean(stream.audioLanguage)) || /\boriginal[- ]audio\b/i.test(text)) audioLabel = "Original Audio";
     if (/\bdual[- ]audio\b/i.test(text)) audioLabel = "Dual Audio" + (audioLang ? " (" + audioLang + ")" : "");
@@ -463,7 +457,8 @@ function cloudbankDisplayInstall(provider, providerName, providerId) {
       server = usable(server.replace(/^[|·: -]+|[|·: -]+$/g, ""));
       if (server.length > 80) server = "";
     }
-    if (!server) server = "Server " + (index + 1);
+    var numberedServer = /(?:^|[|\n])\s*(?:📌\s*)?(Server \d+)(?:\s*$|\s*[|\n])/i.exec(originalTitle);
+    if (!server && numberedServer) server = numberedServer[1];
     var path = String(stream.url).split(/[?#]/)[0];
     var formatLabel = /\.m3u8$/i.test(path) ? "HLS" : /\.mp4$/i.test(path) ? "MP4" : /\.mkv$/i.test(path) ? "MKV" : /\.mpd$/i.test(path) ? "DASH" : "";
     if (!formatLabel) {
@@ -472,24 +467,38 @@ function cloudbankDisplayInstall(provider, providerName, providerId) {
       else if (/^(?:mp4|video\/mp4)$/i.test(declared)) formatLabel = "MP4";
       else if (/^(?:dash|application\/dash\+xml)$/i.test(declared)) formatLabel = "DASH";
     }
-    var minutes = Number(stream.runtimeMinutes || (type === "movie" ? meta.runtime : 0));
-    var duration = minutes > 0 && Number.isFinite(minutes) ? Math.round(minutes) + " min" : "";
-    if (!duration) { var dm = /\b(\d+)\s*min(?:utes)?\b/i.exec(clean(stream.duration) + " " + text); if (dm && Number(dm[1]) > 0) duration = dm[1] + " min"; }
-    var firstLine = lines.length ? "🎬 " + lines[0] : "";
-    // Match PlayIMDb's original typography and order, without its guessed defaults.
-    if (displayTitle) {
-      firstLine = type === "tv" ? "🎬 " + usable(meta.title || meta.name) + " - S" + Number(season) + "E" + Number(episode) + (year ? " (" + year[0] + ")" : "") :
-        "🎬 " + usable(meta.title || meta.name) + (year ? " - " + year[0] : "");
+    var title = lines[0] || "";
+    var seasonNumber = Number(season);
+    var episodeNumber = Number(episode);
+    var episodeLabel = type === "tv" && season != null && clean(season) !== "" &&
+      Number.isInteger(seasonNumber) && seasonNumber >= 0 &&
+      Number.isInteger(episodeNumber) && episodeNumber > 0
+      ? "S" + String(seasonNumber).padStart(2, "0") + "E" + String(episodeNumber).padStart(2, "0") : "";
+    var titleLine = [title, episodeLabel].filter(Boolean).join(" | ");
+    var videoLine = [server, qualityLabel || (/^auto$/i.test(clean(stream.quality)) ? "Auto" : quality), formatLabel].filter(Boolean).join(" | ");
+    var tracks = Array.isArray(stream.subtitles) ? stream.subtitles.filter(function(track) {
+      return track && (track.url || track.file || track.src);
+    }) : [];
+    var subtitleLanguages = unique(tracks.map(function(track) {
+      var label = usable(track.language || track.lang || track.name || track.label);
+      return language(label) || label;
+    }));
+    var subtitleType = clean(stream.subtitleType).toLowerCase();
+    var sub = subtitleType === "hardsub" ? "Hardsub" : subtitleType === "softsub" || tracks.length ? "Softsub" : /\bsub\b/i.test(stream.audioType || "") ? "Sub" : "";
+    if (sub === "Softsub" && subtitleLanguages.length) {
+      sub += ": " + subtitleLanguages.slice(0, 2).join(", ");
+      if (subtitleLanguages.length > 2) sub += " +" + (subtitleLanguages.length - 2);
     }
-    var qualityDisplay = qualityLabel === "4K" ? "2160P" : qualityLabel.toUpperCase();
-    var audioDisplay = audioLabel.replace(/[- ]Audio/g, "").trim();
-    var infoLine = [qualityDisplay ? "💎 " + qualityDisplay : "", audioDisplay ? "🌍 " + audioDisplay : ""].filter(Boolean).join(" | ");
-    var bottomLine = [stream.videoCodec==="h264"?"H.264":stream.videoCodec==="hevc"?"HEVC":"Codec unknown", formatLabel ? "🎞️ " + (formatLabel === "HLS" ? "M3U8" : formatLabel) : "", duration ? "⏱️ " + duration : "", "📌 " + server].filter(Boolean).join(" | ");
-    var nameQuality = qualityLabel === "4K" ? "4K UHD" : qualityLabel === "1080p" ? "1080p FHD" : qualityLabel === "720p" ? "720p HD" : qualityLabel;
-    var codecDisplay=stream.videoCodec==="h264"?"H.264":stream.videoCodec==="hevc"?"HEVC":"Codec unknown";
-    if(stream.videoBitDepth)codecDisplay+=" "+stream.videoBitDepth+"-bit";
-    output.name = ["🟡 " + providerName, nameQuality, codecDisplay, audioLabel ? audioLabel.replace(/ Audio/g, "-Audio") : ""].filter(Boolean).join(" | ");
-    output.title = [firstLine, infoLine, bottomLine].filter(Boolean).join("\n");
+    if (providerId === "playimdb") {
+      var evidence = /(?:^|\|)\s*([^|]+ \(filename\))\s*$/.exec(stream.name || "");
+      audioLabel = evidence ? evidence[1].replace(/-Audio/i, " Audio") : "";
+    }
+    var trackLine = [sub ? "💬 " + sub : "", audioLabel ? "🔊 " + audioLabel : ""].filter(Boolean).join(" | ");
+    var circle = /^\s*(🔴|🟠|🟡|🟢|🔵|🟣|🟤|⚫|⚪)/u.exec(stream.name || "");
+    output.name = (circle ? circle[1] : "⚪") + " " + providerName;
+    output.title = [titleLine ? "🎬 " + titleLine : "", videoLine ? "🌐 " + videoLine : "", trackLine].filter(Boolean).join("\n");
+    if (!output.serverName && !output.server && server) output.serverName = server;
+    if (logo && !output.logo) output.logo = logo;
     return output;
   }
   var original = provider.getStreams;
@@ -500,14 +509,14 @@ function cloudbankDisplayInstall(provider, providerName, providerId) {
     return Promise.resolve().then(function() { return original.apply(provider, args); }).then(function(streams) {
       if (!Array.isArray(streams)) return streams;
       var meta = metadata(id, mediaType);
-      return streams.map(function(stream, index) {
-        try { return format(stream, index, meta, mediaType, season, episode); } catch (_) { return stream; }
+      return streams.map(function(stream) {
+        try { return format(stream, meta, mediaType, season, episode); } catch (_) { return stream; }
       });
     });
   };
   return adapted;
 }
-module.exports = cloudbankDisplayInstall(module.exports, "MoviesDrive", "moviesdrive");
+module.exports = cloudbankDisplayInstall(module.exports, "MoviesDrive", "moviesdrive", "https://www.google.com/s2/favicons?domain=moviesdrives.my&sz=128");
 if (typeof globalThis !== "undefined") globalThis.getStreams = module.exports.getStreams;
 if (typeof global !== "undefined") global.getStreams = module.exports.getStreams;
 if (typeof self !== "undefined") self.getStreams = module.exports.getStreams;

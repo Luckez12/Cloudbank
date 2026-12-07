@@ -20,7 +20,8 @@ for(const [name,expected] of [
  ['Movie.Englishman.1080p.mkv','Audio-Unverified']]){
  calls=[];fileName=name;const result=await c.getStreams(220542,'tv',1,1);
  assert.equal(result.length,2);assertions++;
- assert.ok(result.every(s=>s.name.endsWith(expected)));assertions++;
+ assert.ok(result.every(s => expected === 'Audio-Unverified' ? !s.title.includes('🔊') :
+   s.title.includes('🔊 ' + expected.replace('-Audio', ' Audio'))));assertions++;
  assert.deepEqual(Array.from(result,s=>s.url),urls);assertions++;
  assert.ok(result.every(s=>s.headers.Referer==='https://nextgencloudfabric.com/'));assertions++;
  assert.ok(result.every(s=>s.subtitles[0].url==='https://subs.example/en.srt'));assertions++;

@@ -11,16 +11,20 @@ def main():
     manifest = json.loads((ROOT / "manifest.json").read_text())
     formatter = (ROOT / "scripts/stream-display.js").read_text().rstrip()
     for provider in manifest["scrapers"]:
-        if provider["id"] == "playimdb":
-            continue
         path = ROOT / provider["filename"]
         source = path.read_text()
-        if START in source:
-            source = source[:source.index(START)]
-            if source.endswith("\n"):
-                source = source[:-1]
-        source += "\n" + START + "\n" + formatter + "\n"
-        source += "module.exports = cloudbankDisplayInstall(module.exports, " + json.dumps(provider["name"], ensure_ascii=False) + ", " + json.dumps(provider["id"]) + ");\n"
+        old_marker = "/* CLOUDBANK_PLAYIMDB_DISPLAY_V1"
+        marker = START if START in source else old_marker
+        if marker in source:
+            before, tail = source.split(marker, 1)
+            if not tail.endswith(END + "\n"):
+                raise ValueError(f"Unexpected formatter boundary in {path}")
+            source = before
+        source = source.rstrip("\n") + "\n\n" + START + "\n" + formatter + "\n"
+        arguments = (provider["name"], provider["id"], provider.get("logo"))
+        source += "module.exports = cloudbankDisplayInstall(module.exports, " + ", ".join(
+            json.dumps(value, ensure_ascii=False) for value in arguments
+        ) + ");\n"
         source += "if (typeof globalThis !== \"undefined\") globalThis.getStreams = module.exports.getStreams;\n"
         source += 'if (typeof global !== "undefined") global.getStreams = module.exports.getStreams;\n'
         source += 'if (typeof self !== "undefined") self.getStreams = module.exports.getStreams;\n'
